@@ -9,7 +9,7 @@ every constraint, or report that none exists. If one exists, also report
 whether it is the only one.
 
 Requirements
-    Python 3.9+, pip install ortools z3-solver
+    Python 3.10+, pip install ortools z3-solver
     (OR-Tools for approach A; Z3 only for approaches B, C and --explain.)
 
 Use from the command line
@@ -22,10 +22,10 @@ Use from the command line
                            lines that clash (Z3 unsat core)
         --bench OUT.csv    benchmark: one CSV row per instance x approach;
                            use --methods a,b and --amks a,b to choose
-        --method M --amk E --timeout T --optimise   as in Solver() above
+        --method M --amk E --timeout T --optimise   as in Solver() (Section 9)
     Examples
         python coursework02.py instances/example3.txt
-        python coursework02.py instances additional-examples --test --timeout 60
+        python coursework02.py instances our-instances edge-cases --test --timeout 60
         python coursework02.py instances --test --method z3-int --timeout 60
         python coursework02.py our-instances --test
         python coursework02.py instances/example2.txt --explain
@@ -55,6 +55,14 @@ File layout (sections)
     7-8 Solve + uniqueness
     9 Solver()           10 transform_output    11 Independent checker
     12 Test runner       12b Benchmark          13 Command line
+
+Credits
+    - The Solver(filename, **kwargs) interface, the returned dict keys and
+      the output strings follow the COMP3070 CW2 template (module convenor).
+    - transform_output() is copied unchanged from the COMP3070 CW2 Helper.
+    - The pattern (user-independent) idea for At-most-k follows the WSP
+      literature on user-independent constraints (Karapetyan et al., 2019).
+    Everything else is our own work.
 """
 
 from __future__ import annotations
@@ -280,9 +288,11 @@ class CpSatBackend:
         self.model.Add(a == 0)
 
     def sum_le(self, lits, k: int) -> None:
-        """At most k of the literals are true."""
+        """At most k of the literals are true (a contradiction if k < 0)."""
         if lits:
             self.model.Add(sum(lits) <= k)
+        elif k < 0:                        # no literals, bound below 0
+            self.clause([self.false_lit()])
 
     def sum_ge(self, lits, k: int) -> None:
         """At least k of the literals are true (a contradiction if fewer than k exist)."""
@@ -390,9 +400,11 @@ class Z3Backend:
         self.solver.add(z3.Not(a))
 
     def sum_le(self, lits, k: int) -> None:
-        """At most k of the literals are true."""
+        """At most k of the literals are true (a contradiction if k < 0)."""
         if lits:
             self.solver.add(z3.PbLe([(l, 1) for l in lits], k))
+        elif k < 0:                        # no literals, bound below 0
+            self.solver.add(z3.BoolVal(False))
 
     def sum_ge(self, lits, k: int) -> None:
         """At least k of the literals are true (a contradiction if fewer than k exist)."""
@@ -519,6 +531,8 @@ class BooleanModel:
         """
         for k, steps in self.inst.at_most_k:
             T = list(dict.fromkeys(steps))       # drop duplicates, keep order
+            if not T:
+                continue
             firsts = []
             for i in range(1, len(T)):
                 f = self.b.new_bool()
@@ -646,7 +660,10 @@ class Z3IntegerModel:
         self.amk = amk
         self.track = track
         self.groups: Dict[Tuple[str, int], list] = {}
-        self.cands = inst.candidates()
+        # Tracking mode can switch Authorisations lines off, so every user
+        # must stay covered by the other rules (C4 users, C5, E2).
+        self.cands = ([list(range(inst.n_users)) for _ in range(inst.n_steps)]
+                      if track else inst.candidates())
         optimise = inst.minimise_users and not track
         self.solver = z3.Optimize() if optimise else z3.Solver()
         self.model = None
@@ -733,6 +750,8 @@ class Z3IntegerModel:
                 fs = self.firsts(tag, steps, exact=False)
                 if fs:
                     self._add(tag, z3.PbLe([(f, 1) for f in fs], k - 1))
+                elif steps and k < 1:          # one step, but no user allowed
+                    self._add(tag, z3.BoolVal(False))
 
     def add_one_team(self) -> None:
         """C5: team index t in [0, r); a[s] == u forces t == team of u;
@@ -911,7 +930,7 @@ class CpSatIntegerModel:
                     for u in self.cands[s]:
                         m.AddImplication(self.is_user(s, u), y[u])
                 m.Add(sum(y.values()) <= k)
-            else:
+            elif steps:
                 m.Add(sum(self.firsts(steps, exact=False)) <= k - 1)
         for steps, teams in inst.one_team:                            # C5
             t = [m.NewBoolVar("") for _ in teams]

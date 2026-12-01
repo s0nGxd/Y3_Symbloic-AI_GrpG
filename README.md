@@ -48,7 +48,8 @@ Y3_Symbloic-AI_GrpG-cw2/
 │                            BOM, CRLF, tabs, blank lines, any case, extra spaces)
 ```
 
-Every instance `X.txt` has an `X-solution.txt` next to it (first line `sat`/`unsat`).
+Every instance `X.txt` has an `X-solution.txt` next to it (first line `sat`/`unsat`),
+except `instances/example1–19.txt`, which are checked against the Appendix 1 table.
 Our own solution files may also contain `# unique: yes|no` and `# min-users: k`.
 
 ---
