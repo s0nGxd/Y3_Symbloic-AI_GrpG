@@ -1,0 +1,8 @@
+Number of students: 1
+Number of exams: 2
+Number of slots: 2
+Number of rooms: 2
+Room 0 capacity: 1
+Room 1 capacity: 1
+0 0
+1 0

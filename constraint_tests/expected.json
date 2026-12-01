@@ -1,0 +1,466 @@
+{
+  "description": "Targeted constraint cases (originally written by a group member). 'core' = answer under M1-M5; 'all' = M1-M5 + E1 (max 2 exams/student/day) + E2 + E4. optimum_* = best (last slot, empty seats); solutions_core = number of timetables. All expectations were computed by exhaustive search, independently of Z3. Files in invalid/ are malformed and must be rejected by the reader.",
+  "cases": [
+    {
+      "file": "01_minimal.txt",
+      "focus": "M1 and a unique timetable",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "optimum_all": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "02_no_rooms.txt",
+      "focus": "M1: an exam needs a room",
+      "core": "unsat",
+      "all": "unsat",
+      "solutions_core": 0
+    },
+    {
+      "file": "03_no_slots.txt",
+      "focus": "M1: an exam needs a slot",
+      "core": "unsat",
+      "all": "unsat",
+      "solutions_core": 0
+    },
+    {
+      "file": "04_empty.txt",
+      "focus": "Zero exams: valid empty timetable",
+      "core": "sat",
+      "all": "sat",
+      "solutions_core": 1
+    },
+    {
+      "file": "05_exact_capacity.txt",
+      "focus": "M3 equality boundary",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "optimum_all": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "06_capacity_shortfall.txt",
+      "focus": "M3: enough total seats across rooms does not permit splitting",
+      "core": "unsat",
+      "all": "unsat",
+      "solutions_core": 0
+    },
+    {
+      "file": "07_room_clash.txt",
+      "focus": "M2: two disjoint exams, one room, one slot",
+      "core": "unsat",
+      "all": "unsat",
+      "solutions_core": 0
+    },
+    {
+      "file": "08_parallel_rooms.txt",
+      "focus": "M2 permits simultaneous disjoint exams in different rooms",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "optimum_all": [
+        0,
+        0
+      ],
+      "solutions_core": 2
+    },
+    {
+      "file": "09_student_simultaneous.txt",
+      "focus": "M5: shared student, only one slot",
+      "core": "unsat",
+      "all": "unsat",
+      "solutions_core": 0
+    },
+    {
+      "file": "10_student_consecutive.txt",
+      "focus": "M4: shared student, only two consecutive slots",
+      "core": "unsat",
+      "all": "unsat",
+      "solutions_core": 0
+    },
+    {
+      "file": "11_student_gap.txt",
+      "focus": "M4 permits slots 0 and 2",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        2,
+        0
+      ],
+      "optimum_all": [
+        2,
+        0
+      ],
+      "solutions_core": 2
+    },
+    {
+      "file": "12_conflict_triangle.txt",
+      "focus": "Conflicts arising from three different students",
+      "core": "unsat",
+      "all": "unsat",
+      "solutions_core": 0
+    },
+    {
+      "file": "13_daily_limit.txt",
+      "focus": "E1: three nonconsecutive exams in one five-slot day are permitted",
+      "core": "sat",
+      "all": "unsat",
+      "optimum_core": [
+        4,
+        0
+      ],
+      "solutions_core": 6
+    },
+    {
+      "file": "14_partial_final_day.txt",
+      "focus": "E1: four exams can span slots 0,2,4,7 across a seven-slot day and a partial final day",
+      "core": "sat",
+      "all": "unsat",
+      "optimum_core": [
+        6,
+        0
+      ]
+    },
+    {
+      "file": "15_changed_day_size.txt",
+      "focus": "E1: three exams are permitted across two three-slot days",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        4,
+        0
+      ],
+      "optimum_all": [
+        4,
+        0
+      ],
+      "solutions_core": 6
+    },
+    {
+      "file": "15b_daily_limit_four_exams.txt",
+      "focus": "E1: four exams fit nonconsecutively in seven slots but exceed the three-exam daily limit",
+      "core": "sat",
+      "all": "unsat",
+      "optimum_core": [
+        6,
+        0
+      ],
+      "solutions_core": 24
+    },
+    {
+      "file": "16_invigilators_00.txt",
+      "focus": "E2: separate ceiling for each exam",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "optimum_all": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "16_invigilators_01.txt",
+      "focus": "E2: separate ceiling for each exam",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "optimum_all": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "16_invigilators_29.txt",
+      "focus": "E2: separate ceiling for each exam",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "optimum_all": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "16_invigilators_30.txt",
+      "focus": "E2: separate ceiling for each exam",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "optimum_all": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "16_invigilators_31.txt",
+      "focus": "E2: separate ceiling for each exam",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "optimum_all": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "16_invigilators_59.txt",
+      "focus": "E2: separate ceiling for each exam",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "optimum_all": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "16_invigilators_60.txt",
+      "focus": "E2: separate ceiling for each exam",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "optimum_all": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "16_invigilators_61.txt",
+      "focus": "E2: separate ceiling for each exam",
+      "core": "sat",
+      "all": "unsat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "16_invigilators_90.txt",
+      "focus": "E2: separate ceiling for each exam",
+      "core": "sat",
+      "all": "unsat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "17_three_small_exams.txt",
+      "focus": "E2: three one-student exams need three invigilators",
+      "core": "sat",
+      "all": "unsat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "solutions_core": 6
+    },
+    {
+      "file": "18_two_large_same_slot.txt",
+      "focus": "E2: two 31-student exams require four invigilators",
+      "core": "sat",
+      "all": "unsat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "solutions_core": 2
+    },
+    {
+      "file": "19_two_large_separate_slots.txt",
+      "focus": "E2: separating those exams makes the instance feasible",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        1,
+        0
+      ],
+      "optimum_all": [
+        1,
+        0
+      ],
+      "solutions_core": 2
+    },
+    {
+      "file": "20_room_optimisation.txt",
+      "focus": "E3: choose capacity 4 over 10 for three students; second timetable is worse",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        1
+      ],
+      "optimum_all": [
+        0,
+        7
+      ],
+      "solutions_core": 2
+    },
+    {
+      "file": "21_room_competition.txt",
+      "focus": "E3: global room allocation, not independent greedy assignments",
+      "core": "sat",
+      "all": "unsat",
+      "optimum_core": [
+        0,
+        1
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "22_missing_facilities.txt",
+      "focus": "E4: required lab is absent",
+      "core": "sat",
+      "all": "unsat",
+      "optimum_core": [
+        0,
+        4
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "23_matching_facilities.txt",
+      "focus": "E4: all required features in a single compatible room",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        2
+      ],
+      "optimum_all": [
+        0,
+        3
+      ],
+      "solutions_core": 2
+    },
+    {
+      "file": "24_features_in_different_rooms.txt",
+      "focus": "E4 requires all features in the assigned room",
+      "core": "sat",
+      "all": "unsat",
+      "optimum_core": [
+        0,
+        2
+      ],
+      "solutions_core": 2
+    },
+    {
+      "file": "25_facility_competition.txt",
+      "focus": "E4 and M2: two exams compete for one compatible room",
+      "core": "sat",
+      "all": "unsat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "solutions_core": 2
+    },
+    {
+      "file": "26_facilities_and_optimisation.txt",
+      "focus": "E3/E4: reserve the compatible room for the constrained exam",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        1
+      ],
+      "optimum_all": [
+        0,
+        1
+      ],
+      "solutions_core": 2
+    },
+    {
+      "file": "27_duplicate_enrolments.txt",
+      "focus": "Duplicate relation entries must not inflate enrolment",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "optimum_all": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "28_facility_case.txt",
+      "focus": "Facility names are case-insensitive sets",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "optimum_all": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    },
+    {
+      "file": "29_whitespace_bom.txt",
+      "focus": "Blank lines, BOM and whitespace",
+      "core": "sat",
+      "all": "sat",
+      "optimum_core": [
+        0,
+        0
+      ],
+      "optimum_all": [
+        0,
+        0
+      ],
+      "solutions_core": 1
+    }
+  ]
+}

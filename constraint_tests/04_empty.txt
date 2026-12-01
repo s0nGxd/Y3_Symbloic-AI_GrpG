@@ -1,0 +1,4 @@
+Number of students: 0
+Number of exams: 0
+Number of slots: 0
+Number of rooms: 0

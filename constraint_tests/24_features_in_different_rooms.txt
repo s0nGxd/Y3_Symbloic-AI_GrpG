@@ -1,0 +1,10 @@
+Number of students: 1
+Number of exams: 1
+Number of slots: 1
+Number of rooms: 2
+Room 0 capacity: 3
+Room 1 capacity: 4
+0 0
+Room 0 facilities: lab
+Room 1 facilities: computers
+Exam 0 requirements: lab, computers
