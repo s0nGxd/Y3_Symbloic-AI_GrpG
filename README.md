@@ -5,12 +5,12 @@ assigns exactly one user to every step so that all constraints hold, or proves
 that no such assignment exists. When it finds one, it also reports whether it is
 the **only** solution.
 
-**Status:** code complete. All 111 test instances pass (99 lecturer + 8 our
-extra-constraint tests + 4 edge-case tests). `results/` holds the final
-benchmark of all four approaches (Windows 11 laptop, 22 Nov 2026).
+**Status:** complete. All 111 test instances pass (99 lecturer + 8 for our
+extra constraints + 4 edge cases). The benchmark of all four approaches and its
+analysis are in the group report (Section 5).
 
-> **What we submit:** only `coursework02.py` (single file, as the brief asks).
-> Everything else in this folder is for testing, benchmarking and the report.
+> The whole solver is the single file `coursework02.py`, as the brief asks.
+> The folders hold the test instances used to check it (section 4).
 
 ---
 
@@ -22,36 +22,30 @@ environment crashes on import (a protobuf clash: *"File already exists in databa
 ```bash
 conda create -n wsp python=3.12 -y
 conda activate wsp
-pip install ortools z3-solver matplotlib
+pip install -r requirements.txt        # = pip install ortools z3-solver
 python -c "from ortools.sat.python import cp_model; import z3; print('ok')"
 ```
 
 In VS Code: `Cmd+Shift+P` → **Python: Select Interpreter** → `wsp`.
 Every new terminal needs `conda activate wsp` (the prompt shows `(wsp)`).
 
-Versions used for the results: Python 3.12.16, OR-Tools 9.15.6755, Z3 5.4.1,
-macOS 15.7 (Apple Silicon).
+Tested with Python 3.12, OR-Tools 9.15.6755 and Z3 5.3.3 / 5.4.1 on macOS,
+Windows 11 and Linux. Any Python 3.10 or later should work.
 
 ---
 
 ## 2. Folder structure
 
 ```
-coursework-SA-02/
-├── coursework02.py        ← THE SUBMISSION: solver, tests, benchmark, all in one file
-├── report_tables.py       ← helper (not submitted): benchmark CSV → report tables + chart
+Y3_Symbloic-AI_GrpG-cw2/
+├── coursework02.py        ← the solver: all approaches, tests, benchmark, in one file
+├── requirements.txt       ← ortools, z3-solver
 ├── README.md              ← this file
 ├── instances/             ← lecturer: example1–19 (12 is identical to 11)
 │                            + 3/4/5-constraint + 4-constraint-hard
 ├── our-instances/         ← ours: 8 test files for the extra constraints E1–E4
 ├── edge-cases/            ← ours: 4 awkward-but-valid input files (one file holds
 │                            BOM, CRLF, tabs, blank lines, any case, extra spaces)
-└── results/               ← final benchmark output used in the report
-    ├── results.csv            raw data, one row per instance × approach
-    ├── results.csv.meta.txt   machine, versions, time limit, repeat policy
-    ├── report_tables.md       Tables 5.1–5.6, ready to paste
-    ├── scaling.png            chart: time vs instance size
-    └── explain.txt            why each unsat instance is impossible
 ```
 
 Every instance `X.txt` has an `X-solution.txt` next to it (first line `sat`/`unsat`).
@@ -102,7 +96,7 @@ this is the only solution
 
 ---
 
-## 4. Testing (run before every commit)
+## 4. Testing
 
 ```bash
 python coursework02.py instances our-instances edge-cases --test --timeout 60
@@ -170,34 +164,25 @@ for them, not failures.
 
 **Key design decision – At-most-k "pattern" encoding.** Instead of one helper
 variable per user (`--amk users`), we only encode *which steps share a user*
-(user-independent, after Karapetyan et al., 2019). Example 17: 275 ms vs 45.9 s;
-the users encoding timed out on all 20 hard instances.
+(user-independent, after Karapetyan et al., 2019). It cut example 16 from 218 s
+to 3.4 s; in the final benchmark the users encoding decided only 1 of the 24 largest
+instances with approach A, the pattern encoding all 24.
 
 ---
 
-## 6. Benchmark and report tables
+## 6. Benchmark
 
-The data in `results/` came from these commands (about 2 hours in total;
-resumable — rerun the same command after Ctrl+C and it continues).
-On Windows, run the `python` lines one at a time without `caffeinate`:
-
-```bash
-caffeinate -i sh -c '
-python coursework02.py instances our-instances --bench results/results.csv --methods cpsat,cpsat-int,brute &&
-python coursework02.py instances/example*.txt instances/3-constraint instances/4-constraint instances/5-constraint our-instances --bench results/results.csv --methods cpsat,cpsat-int --optimise &&
-python coursework02.py instances our-instances --bench results/results.csv --methods z3-bool,z3-int &&
-python coursework02.py instances/example16.txt instances/example17.txt instances/example18.txt instances/example19.txt instances/4-constraint-hard --bench results/results.csv --methods cpsat,z3-int,cpsat-int --amks users &&
-python coursework02.py instances/example2.txt instances/example4.txt instances/example6.txt instances/example8.txt instances/example13.txt instances/example14.txt instances/example15.txt our-instances --explain --timeout 60 > results/explain.txt &&
-python report_tables.py results/results.csv'
-```
-
-Benchmark settings: 60 s limit per solve; median of 5 runs if the first run is
-under 1 s, otherwise 3; timed-out runs are not repeated. Time = model building +
-first solve (high-resolution clock). To regenerate only the tables and chart:
+The report's evaluation (Section 5) comes from the built-in benchmark mode, which
+writes one CSV row per instance × approach (60 s limit per solve; median of 5 runs
+if the first run is under 1 s, otherwise 3). For example:
 
 ```bash
-python report_tables.py results/results.csv
+python coursework02.py instances our-instances --bench bench.csv --methods cpsat,cpsat-int
+python coursework02.py instances/example16.txt --bench bench.csv --methods cpsat --amks pattern,users
 ```
+
+The full benchmark takes about 2 hours; rerunning the same command after Ctrl+C
+continues where it stopped.
 
 ### Headline results
 
@@ -214,12 +199,7 @@ in 47 of 93 runs (e.g. example 17: 19 → 10 users).
 
 ---
 
-## 7. Working on the code (teammates)
-
-1. `git pull` (or copy the folder), `conda activate wsp`.
-2. Make your change in `coursework02.py`.
-3. Run the full test command in §4 — it must still say **279 passed**.
-4. Commit with a clear message.
+## 7. Extending the solver
 
 **Adding a new constraint type** touches seven places, all marked by section headers:
 `Instance` field (2) → parser branch (3) → `BooleanModel.add_…` (5) →
@@ -227,9 +207,9 @@ in 47 of 93 runs (e.g. example 17: 19 → 10 users).
 `-solution.txt` in `our-instances/`. Use `--method brute` to get the expected
 answer for a small test file.
 
-**Do not change** the `Solver()` name, its return keys, or the strings
-`'sat'`, `'unsat'`, `'other solutions exist'`, `'this is the only solution'` —
-the marker probably checks them automatically.
+The `Solver()` name, its return keys and the strings `'sat'`, `'unsat'`,
+`'other solutions exist'` and `'this is the only solution'` follow the coursework
+template and should not change.
 
 ---
 
@@ -237,7 +217,7 @@ the marker probably checks them automatically.
 
 - **Timing varies between runs** (the solvers search in parallel), which is why
   the benchmark reports medians. A few Z3 instances solved in some runs and timed
-  out in others; the CSV column `timeouts` records this.
+  out in others, so results within a few seconds of the 60 s limit vary by machine.
 - `example2` shows 0.00 ms for every approach: a step there has no authorised
   user, so it is reported unsat before any model is built.
 - Ctrl+C stops the whole run cleanly (CP-SAT normally swallows it; we re-raise it).

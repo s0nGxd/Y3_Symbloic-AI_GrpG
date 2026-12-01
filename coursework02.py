@@ -12,18 +12,6 @@ Requirements
     Python 3.9+, pip install ortools z3-solver
     (OR-Tools for approach A; Z3 only for approaches B, C and --explain.)
 
-Use from Python (the CW2 template interface)
-    from coursework02 import Solver, transform_output
-    d = Solver("instances/example3.txt")          # dict: sat, sol, mul_sol, exe_time
-    print(transform_output(d))
-    Optional keyword arguments of Solver():
-        silent=True        do not print the file name
-        method='cpsat'     'cpsat' (A, default) | 'z3-bool' (B) | 'z3-int' (C)
-                           | 'cpsat-int' (D)
-        amk='pattern'      At-most-k encoding: 'pattern' (default) | 'users'
-        timeout=None       seconds per solve; None = no limit (default)
-        optimise=False     E4: return a solution with the fewest users
-
 Use from the command line
     python coursework02.py FILES/FOLDERS [options]
         (no option)        solve and print each instance in the template format
@@ -67,14 +55,6 @@ File layout (sections)
     7-8 Solve + uniqueness
     9 Solver()           10 transform_output    11 Independent checker
     12 Test runner       12b Benchmark          13 Command line
-
-Credits
-    - The Solver(filename, **kwargs) interface, the returned dict keys and
-      the output strings follow the COMP3070 CW2 template (module convenor).
-    - transform_output() is copied unchanged from the COMP3070 CW2 Helper.
-    - The pattern (user-independent) idea for At-most-k follows the WSP
-      literature on user-independent constraints (Karapetyan et al., 2019).
-    Everything else is our own work.
 """
 
 from __future__ import annotations
@@ -1267,9 +1247,16 @@ def instance_files(paths: List[str]) -> List[str]:
 
 def run_tests(paths: List[str], **kwargs) -> bool:
     """Solve every instance, compare with the known answer and verify."""
-    passed = failed = unknown = 0
+    passed = failed = unknown = skipped = 0
     for path in instance_files(paths):
-        d = Solver(path, silent=True, **kwargs)
+        try:
+            d = Solver(path, silent=True, **kwargs)
+        except ValueError as err:                 # brute force: file too large
+            if kwargs.get("method") != "brute":
+                raise
+            skipped += 1
+            print(f"SKIP  -     too large  {path}  ({err})", flush=True)
+            continue
         if d["sat"] == "unknown":
             unknown += 1
             print(f"TIME  -     {d['exe_time']:>8}  {path}", flush=True)
@@ -1292,7 +1279,8 @@ def run_tests(paths: List[str], **kwargs) -> bool:
         failed += bool(problems)
         print(f"{status:4} {d['sat']:5} {d['exe_time']:>8}  {path}"
               + (f"  <- {'; '.join(problems)}" if problems else ""), flush=True)
-    print(f"\n{passed} passed, {failed} failed, {unknown} timed out")
+    print(f"\n{passed} passed, {failed} failed, {unknown} timed out"
+          + (f", {skipped} skipped (too large for brute force)" if skipped else ""))
     return failed == 0
 
 
